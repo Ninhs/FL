@@ -9,7 +9,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "https://fl.vercel.app"],
+    allow_origins=["http://localhost:5173", "https://frontend-lovat-five-50.vercel.app"],
     allow_methods=["POST"],
     allow_headers=["Content-Type"],
 )
