@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 from algorithms.simulate import simulate as run_simulate
 from algorithms.analysis import find_unreachable, find_dead
+from algorithms.validate import validate as run_validate
 
 app = FastAPI()
 
@@ -40,3 +41,10 @@ def analyze(req: AutomatonRequest):
         return {"unreachable": find_unreachable(a), "dead": find_dead(a)}
     except (KeyError, TypeError) as e:
         raise HTTPException(status_code=400, detail=f"Automaton thiếu trường hoặc sai định dạng: {e}")
+
+@app.post("/validate")
+def validate(req: AutomatonRequest):
+    try:
+        return run_validate(req.automaton)
+    except (KeyError, TypeError) as e:
+        raise HTTPException(400, f"Automaton thiếu trường hoặc sai định dạng: {e}")
