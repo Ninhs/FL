@@ -104,16 +104,27 @@ export default function NfaToDfaPage({ automaton, setAutomaton, layouts, openInT
         {data ? (
           <>
             <StepNav k={k} n={steps.length} setK={setK} />
-            <ol className="build-steps mono">
-              <li className="start-line">
-                {data.dfa.start} = ε-closure({`{${json.start}}`}) = {fmtSet(data.subsets[data.dfa.start] ?? [])}
-              </li>
-              {steps.slice(0, k + 1).map((s, i) => (
-                <li key={i} className={i === k ? 'current' : undefined}>
-                  δ({s.from}, {s.symbol}) = ε-closure({fmtSet(s.move)}) = {fmtSet(s.closure)} = {s.to}
-                </li>
-              ))}
-            </ol>
+            <p className="build-start mono">
+              {data.dfa.start} = ε-closure({`{${json.start}}`}) = {fmtSet(data.subsets[data.dfa.start] ?? [])}
+            </p>
+            <div className="table-scroll">
+              <table className="table build-table mono">
+                <thead>
+                  <tr><th>Từ</th><th>Đọc</th><th>move</th><th>ε-closure</th><th>Đến</th></tr>
+                </thead>
+                <tbody>
+                  {steps.slice(0, k + 1).map((s, i) => (
+                    <tr key={i} className={i === k ? 'current' : undefined} aria-current={i === k ? 'step' : undefined}>
+                      <td>{s.from}</td>
+                      <td>{s.symbol}</td>
+                      <td>{fmtSet(s.move)}</td>
+                      <td>{fmtSet(s.closure)}</td>
+                      <td>{s.to}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <button className="btn primary wide" onClick={() => openInTab(data.dfa, 'dfa', 'simulate')}>
               Dùng DFA này để mô phỏng
             </button>

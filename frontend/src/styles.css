@@ -154,10 +154,12 @@ ul.error { padding-left: 28px; }
 .placeholder { color: var(--muted); text-align: center; padding: 48px 0; }
 .delta-view { margin-top: 12px; }
 .delta-view tr.dead-row td:first-child { color: var(--danger); }
-.build-steps { padding-left: 0; list-style: none; font-size: 12.5px; display: flex; flex-direction: column; gap: 4px; }
-.build-steps li { padding: 6px 8px; border-radius: 6px; line-height: 1.5; }
-.build-steps li.start-line { color: var(--muted); }
-.build-steps li.current { background: var(--primary-soft); font-weight: 600; }
+.nfa-grid > * { min-width: 0; } /* để bảng rộng cuộn trong khung thay vì đẩy vỡ cột */
+.build-start { font-size: 12.5px; color: var(--muted); padding: 6px 8px; margin: 12px 0 4px; }
+.table-scroll { overflow-x: auto; margin-bottom: 12px; }
+.build-table { font-size: 12.5px; }
+.build-table th, .build-table td { white-space: nowrap; }
+.build-table tr.current td { background: var(--primary-soft); font-weight: 600; }
 .step-nav { display: flex; align-items: center; gap: 6px; }
 .step-nav strong { margin-right: auto; font-size: 13px; }
 .step-nav .btn { padding: 6px 12px; }
