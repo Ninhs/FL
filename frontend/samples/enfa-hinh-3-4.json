@@ -1,0 +1,13 @@
+{
+  "states": ["q0", "q1", "q2"],
+  "alphabet": ["0", "1", "2"],
+  "start": "q0",
+  "accepts": ["q2"],
+  "transitions": [
+    {"from": "q0", "symbol": "0", "to": "q0"},
+    {"from": "q1", "symbol": "1", "to": "q1"},
+    {"from": "q2", "symbol": "2", "to": "q2"},
+    {"from": "q0", "symbol": "", "to": "q1"},
+    {"from": "q1", "symbol": "", "to": "q2"}
+  ]
+}
