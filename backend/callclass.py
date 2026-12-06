@@ -48,3 +48,12 @@ def validate(req: AutomatonRequest):
         return run_validate(req.automaton)
     except (KeyError, TypeError) as e:
         raise HTTPException(400, f"Automaton thiếu trường hoặc sai định dạng: {e}")
+
+from algorithms.nfa_to_dfa import nfa_to_dfa as run_nfa_to_dfa
+
+@app.post("/nfa-to-dfa")
+def nfa_to_dfa(req: AutomatonRequest):
+    try:
+        return run_nfa_to_dfa(req.automaton)
+    except (KeyError, TypeError) as e:
+        raise HTTPException(400, f"Automaton thiếu trường hoặc sai định dạng: {e}")
