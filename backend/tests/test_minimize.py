@@ -266,3 +266,114 @@ def test_are_equivalent_khac_trang_thai_bat_dau():
     y = {"states": ["p"], "alphabet": ["a"], "start": "p", "accepts": [],
          "transitions": [T("p", "a", "p")]}
     assert are_equivalent(x, y) is False
+
+
+from copy import deepcopy
+
+
+def test_are_equivalent_khac_ngon_ngu_sau_nhieu_buoc():
+    accepts_ab = {
+        "states": ["S", "A", "F"],
+        "alphabet": ["a", "b"],
+        "start": "S",
+        "accepts": ["F"],
+        "transitions": [
+            T("S", "a", "A"), T("S", "b", "S"),
+            T("A", "a", "A"), T("A", "b", "F"),
+            T("F", "a", "A"), T("F", "b", "S"),
+        ],
+    }
+
+    empty_language = {
+        "states": ["X"],
+        "alphabet": ["a", "b"],
+        "start": "X",
+        "accepts": [],
+        "transitions": [
+            T("X", "a", "X"),
+            T("X", "b", "X"),
+        ],
+    }
+
+    assert are_equivalent(accepts_ab, empty_language) is False
+
+
+@pytest.mark.parametrize(
+    "change, error_message",
+    [
+        (
+            lambda d: d.update(start="Z"),
+            "Trạng thái bắt đầu không thuộc tập trạng thái",
+        ),
+        (
+            lambda d: d.update(accepts=["Z"]),
+            "Trạng thái kết thúc không thuộc tập trạng thái",
+        ),
+        (
+            lambda d: d["transitions"].append(T("Z", "a", "A")),
+            "Nguồn và đích của chuyển tiếp phải thuộc tập trạng thái",
+        ),
+        (
+            lambda d: d["transitions"].append(T("A", "a", "Z")),
+            "Nguồn và đích của chuyển tiếp phải thuộc tập trạng thái",
+        ),
+        (
+            lambda d: d["transitions"].append(T("A", "x", "A")),
+            "không thuộc bảng chữ cái",
+        ),
+        (
+            lambda d: d["states"].append("A"),
+            "Tên trạng thái không được trùng",
+        ),
+        (
+            lambda d: d["alphabet"].append("a"),
+            "Ký hiệu trong bảng chữ cái không được trùng",
+        ),
+    ],
+)
+def test_dfa_dau_vao_khong_hop_le(change, error_message):
+    dfa = {
+        "states": ["A", "B"],
+        "alphabet": ["a"],
+        "start": "A",
+        "accepts": ["B"],
+        "transitions": [
+            T("A", "a", "B"),
+            T("B", "a", "A"),
+        ],
+    }
+
+    invalid_dfa = deepcopy(dfa)
+    change(invalid_dfa)
+
+    with pytest.raises(ValueError) as exc_info:
+        minimize(invalid_dfa)
+
+    assert error_message in str(exc_info.value)
+
+def test_dfa_khong_co_ky_hieu():
+    dfa = {
+        "states": ["A", "B"],
+        "alphabet": [],
+        "start": "A",
+        "accepts": ["B"],
+        "transitions": [],
+    }
+
+    result = minimize(dfa)
+
+    assert result["after"] == 1
+    assert result["minimized"]["states"] == ["A"]
+    assert result["removed_unreachable"] == ["B"]
+    assert result["equivalent"] is True
+
+def test_toi_gian_lan_hai_giu_nguyen_cau_truc():
+    once = minimize(THI_DU_3_10)["minimized"]
+    twice = minimize(once)["minimized"]
+
+    assert twice["states"] == once["states"]
+    assert twice["alphabet"] == once["alphabet"]
+    assert twice["start"] == once["start"]
+    assert twice["accepts"] == once["accepts"]
+    assert twice["transitions"] == once["transitions"]
+    assert are_equivalent(once, twice) is True
