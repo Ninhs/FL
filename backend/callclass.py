@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from algorithms.simulate import simulate as run_simulate
 from algorithms.analysis import find_unreachable, find_dead
 from algorithms.validate import validate as run_validate
+from algorithms.minimize import minimize as run_minimize
 
 app = FastAPI()
 
@@ -55,5 +56,13 @@ from algorithms.nfa_to_dfa import nfa_to_dfa as run_nfa_to_dfa
 def nfa_to_dfa(req: AutomatonRequest):
     try:
         return run_nfa_to_dfa(req.automaton)
+    except (KeyError, TypeError) as e:
+        raise HTTPException(400, f"Automaton thiếu trường hoặc sai định dạng: {e}")
+@app.post("/minimize")
+def minimize(req: AutomatonRequest):
+    try:
+        return run_minimize(req.automaton)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
     except (KeyError, TypeError) as e:
         raise HTTPException(400, f"Automaton thiếu trường hoặc sai định dạng: {e}")
